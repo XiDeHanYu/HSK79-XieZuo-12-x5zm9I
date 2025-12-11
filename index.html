@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuanYuHuang-XiDeHanYu</title>
+<style>
+    /* VARIABLES (KEEPING SIMILARITY WITH ORIGINAL CODE) */
+    :root {
+        --color1: #2a4d69;
+        --color2: #ffffff;
+        --color3: #181e1a;
+        --color4: #f9f9f9;
+        --color5: #234912;
+        --color6: #263c1a;
+        --color7: #181e1a;
+        --color8: #4b7838;
+        --color9: #000000;
+        --color10: #698296;
+        --color11: #263c1a;
+        --color12: #181e1a;
+        --structure-bg: #ff9e07;
+        --structure-text: #181e1a;
+        --dependent-bg: #ffd89b;
+        --dependent-text: #181e1a;
+        --dependent-underline: #de5046;
+
+        /* New variables for Vocab mode */
+        --vocab-bg: #f5f5f5;
+        --vocab-border: #72a9db;
+        --vocab-highlight: #63a0d8;
+        --answer-bg: #ffffe0;
+    }
+
+    /* GENERAL STYLES - Modified for fixed bottom controls */
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #000000;
+        font-family: Arial, 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        width: 100%;
+        overflow-x: hidden;
+        padding-bottom: 80px; /* Space for fixed mode controls */
+    }
+    
+    .container {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0px;
+        width: 100%;
+        max-width: 1200px;
+        position: relative;
+    }
+
+    /* NEW: Header Styles */
+    .header-box {
+        width: 98%;
+        max-width: 1100px; /* Matching .text-box max-width */
+        padding: 10px 10px;
+        text-align: left;
+        border-radius: 0px;
+		border: clamp(2px, 1vw, 4px) solid var(--color1);
+        font-weight: bold;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin: 5px auto; /* Căn giữa và tạo khoảng cách */
+    }
+
+    .header-name {
+        background-color: #25455e;
+        color: #7c8f9e;
+        font-size: clamp(30px, 3vw, 35px);
+        margin-top: 15px; /* Thêm khoảng cách từ top body */
+    }
+
+    .header-ref {
+        background-color: #506a7e;
+        color: #ff902e;
+        font-size: clamp(16px, 2vw, 22px);
+    }
+    
+    /* READING MODE (CONTENT) STYLES */
+    #readingMode {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .text-box {
+        width: 100%;
+        max-width: 1100px;
+        padding: 0;
+        /* Điều chỉnh padding-top vì đã có 2 khung header ở trên */
+        padding-top: 10px; 
+        border: clamp(5px, 1vw, 10px) solid var(--color1);
+        border-radius: 0;
+        background-color: var(--color4);
+        font-size: 50px;
+        color: var(--color5);
+        text-align: justify;
+        overflow-wrap: break-word;
+        position: relative;
+        word-wrap: break-word;
+        hyphens: auto;
+    }
+    
+    #textContent {
+        font-size: 35px;
+        border-radius: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        width: 100%;
+        line-height: 4.5; 
+    }
+    
+    .translated-word {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+        line-height: 1;
+        background-color: rgba(75,120,56,0.1);
+        color: var(--color5);
+        padding: 0;
+        margin: 0 1px;
+    }
+    .ipa-word {
+        position: relative;
+        display: inline-block;
+        white-space: nowrap;
+        line-height: 1;
+        background-color: rgba(75,120,56,0);
+        color: var(--color5);
+        padding: 0;
+        margin: 0 1px;
+    }
+    .translation {
+        position: absolute;
+        bottom: 85px; 
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(10px, 1.8vw, 15px); 
+        background-color: rgba(75,120,56,0.3);
+        color: var(--color7);
+        padding: clamp(5px, 0.8vw, 9px);
+        border-radius: clamp(4px, 0.6vw, 7.5px);
+        white-space: nowrap;
+        z-index: 1;
+        line-height: 1;
+        max-width: clamp(150px, 25vw, 300px);
+        word-wrap: break-word;
+    }
+    
+    .ipa {
+        position: absolute;
+        top: -30px; 
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(10px, 1.8vw, 18px); 
+        background-color: rgba(75,120,56,0);
+        color: var(--color5);
+        padding: clamp(2px, 0.3vw, 3px) clamp(3px, 0.5vw, 5px);
+        border-radius: clamp(4px, 0.6vw, 7.5px);
+        white-space: nowrap;
+        z-index: 1;
+        line-height: 1;
+        font-family: Arial, sans-serif; 
+    }
+    
+    .original {
+        display: inline;
+        line-height: 1;
+        /* Kích thước chữ Hán */
+        font-size: 1.5em; 
+    }
+
+    /* AUDIO CONTROLS (Floating) - Giữ nguyên */
+    .floating-controls {
+        position: fixed;
+        top: auto;
+        bottom: 20px;
+        right: 20px;
+        background-color: #f0f0f0;
+        padding: 10px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        display: block;
+        z-index: 1000;
+        width: 90%;
+        max-width: 300px;
+    }
+    
+    /* NÚT HIỂN THỊ KHI ĐANG THU GỌN */
+    #showControlsButton {
+        display: none; 
+        position: fixed;
+        top: auto;
+        bottom: 50px;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        background-color: #4682B4; 
+        color: white;
+        border: none;
+        border-radius: 50%;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        z-index: 1001;
+    }
+    
+    #showControlsButton:hover {
+        background-color: #36648B;
+    }
+
+    /* ... các style khác của audio controls giữ nguyên ... */
+    #audioPlayer { width: 100%; margin-bottom: 10px; }
+    .time-row { display: flex; justify-content: space-around; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .time-box-group { display: flex; justify-content: center; gap: 10px; }
+    .button-group { display: flex; justify-content: center; gap: 10px; }
+    .floating-controls p#timeDisplay { font-size: 28px; color: #FFFFFF; background-color: #000000; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin: 0; }
+    .floating-controls .time-box { font-size: 16px; color: #FFFFFF; background-color: #555555; padding: 5px 10px; border-radius: 5px; min-width: 60px; text-align: center; }
+    .tua-buttons { display: flex; justify-content: center; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+    .action-buttons { display: flex; justify-content: center; gap: 10px; }
+    .control-button { width: 50px; height: 50px; background-color: #363535; color: white; border: none; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; }
+    .control-button:disabled { background-color: #888888; cursor: not-allowed; }
+    .control-button:hover:not(:disabled) { background-color: #000000; }
+    .pause-play-button { background-color: #FF4500; }
+    .pause-play-button:hover { background-color: #CC3700; }
+    .toggle-button { background-color: #4682B4; }
+    .toggle-button:hover { background-color: #36648B; }
+    .loop-button { background-color: #3c923c; }
+    .loop-button:hover { background-color: #347d34; }
+    .clear-button { background-color: #bc3f13; }
+    .clear-button:hover { background-color: #d15124; }
+
+
+    /* VOCABULARY MODE STYLES (Cập nhật cho Quiz) */
+    #vocabMode {
+        display: none;
+        width: 95%;
+        max-width: 700px;
+        /* THAY ĐỔI: Tăng margin-top để đẩy xuống dưới 2 khung header */
+        margin: 20px auto 20px auto; 
+        padding-top: 30px; /* Giữ padding-top để chứa nav-bar tuyệt đối */
+        position: relative;
+    }
+
+    .vocab-nav-bar {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    #vocabIndex {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--vocab-highlight);
+    }
+
+    .vocab-box {
+        margin: 15px auto;
+        padding: 15px;
+        border: 3px solid var(--vocab-border);
+        border-radius: 5px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px; 
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        text-align: center;
+    }
+    
+    /* Hiển thị câu hỏi Hán tự */
+    #ipaDisplayVocab { 
+        background: #ffffe0;
+        color: var(--color1);
+        border-color: #fed16a;
+        font-family: 'Microsoft YaHei', 'Noto Sans SC', sans-serif; 
+        font-size: clamp(40px, 6vw, 60px);
+        min-height: 80px;
+        line-height: 1.5; 
+        position: relative; 
+        padding-top: 30px; 
+    }
+
+    /* CẬP NHẬT: Style cho từng ký tự Hán tự bên trong indicator */
+    .vocab-hanzi-char {
+        position: relative;
+        display: inline-block;
+        margin: 0 0px; /* Khoảng cách giữa các ký tự */
+        line-height: 1;
+    }
+
+    /* CẬP NHẬT: Pinyin trên đầu Hán tự trong Vocab Mode */
+    .vocab-pinyin {
+        position: absolute;
+        top: -25px; /* Đẩy Pinyin lên trên */
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(14px, 2.5vw, 25px); 
+        font-family: Arial, sans-serif;
+        color: #3f5e78;
+        white-space: nowrap;
+    }
+
+    /* CẬP NHẬT: Hán tự chính */
+    .vocab-original {
+        font-size: 1em; /* Kế thừa từ #ipaDisplayVocab */
+    }
+
+    /* Khu vực chứa các nút đáp án */
+    #optionsContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        background: var(--vocab-bg);
+        border-color: var(--vocab-border);
+        min-height: 150px;
+        padding: 20px;
+        align-items: stretch;
+    }
+    
+    /* Nút đáp án trắc nghiệm */
+    .vocab-option-btn {
+        padding: 15px;
+        background: white;
+        border: 2px solid var(--vocab-highlight);
+        border-radius: 8px;
+        /* ĐIỀU CHỈNH KÍCH THƯỚC CHỮ TẠI ĐÂY */
+        font-size: clamp(35px, 2.5vw, 40px); 
+		color: #3f5e78;
+        cursor: pointer;
+        user-select: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        transition: all .2s;
+        text-align: center;
+        min-height: 50px;
+        flex: 1;
+        line-height: 1.2;
+		box-shadow: 
+            0 1px 0 0 var(--vocab-highlight), /* Tạo chiều cao cho nút */
+            0 3px 9px rgba(0, 0, 0, 0.2); /* Tạo bóng lớn hơn */
+        transform: translateY(0);
+        transition: all 0.1s ease-out, background-color 0.2s;
+    }
+
+    .vocab-option-btn:hover:not(.correct-option):not(.wrong-option) {
+        background-color: #e0f0ff;
+    }
+    
+    .vocab-option-btn.correct-option {
+        background: #B7D7AA !important;
+        border-color: #5ba346;
+        color: var(--color7);
+        pointer-events: none;
+    }
+
+    .vocab-option-btn.wrong-option {
+        background: #d78484 !important;
+        border-color: #CE6D5E;
+        color: var(--color7);
+        pointer-events: none;
+    }
+    
+    #optionsContainer.disabled .vocab-option-btn {
+        pointer-events: none;
+    }
+
+
+    /* FIXED BOTTOM CONTROLS (MODE SWITCHER) */
+    .fixed-bottom-controls {
+        position: fixed;
+        bottom: 0;
+        left: 50%; 
+        transform: translateX(-50%); 
+        max-width: 400px; 
+        width: 100%; 
+        
+        background: #ffffff;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0;
+        z-index: 2000;
+    }
+
+    .mode-btn {
+        padding: 10px 20px;
+        font-size: 22px;
+        cursor: pointer;
+        border: 2px solid var(--vocab-highlight);
+        background: white;
+        color: var(--vocab-highlight);
+        border-radius: 8px;
+        flex: 1;
+        margin: 0 5px;
+        font-weight: bold;
+    }
+
+    .mode-btn.active-mode {
+        background: var(--vocab-highlight);
+        color: white;
+    }
+
+    /* MEDIA QUERIES */
+    @media (max-width: 768px) { 
+        body {
+            padding-bottom: 70px;
+        }
+        
+        .floating-controls {
+            position: fixed;
+            top: auto;
+            bottom: 80px;
+            right: 10px;
+            width: 50%;
+            max-width: none;
+        }
+        
+        #showControlsButton {
+            top: auto;
+            bottom: 100px;
+            right: 10px;
+            width: 50px;
+            height: 50px;
+            font-size: 16px;
+        }
+
+        /* BỔ SUNG: Header mobile adjustment */
+        .header-box {
+            padding: 5px 5px;
+            margin: 2px auto;
+        }
+        .header-name {
+            font-size: 20px;
+            margin-top: 5px;
+        }
+        .header-ref {
+            font-size: 16px;
+        }
+        /* END BỔ SUNG */
+
+        #textContent {
+            line-height: 4;
+            font-size: 22px;
+        }
+        
+        .ipa {
+            top: -20px;
+            font-size: 14px;
+        }
+        
+        .translation {
+            bottom: 50px;
+            font-size: 10px;
+        }
+
+        .original {
+             font-size: 1.2em; /* Giảm kích thước chữ Hán trên mobile */
+        }
+        
+        .mode-btn {
+            font-size: 18px;
+            padding: 8px 15px;
+        }
+        .vocab-pinyin {
+        top: -15px; /* Đẩy Pinyin lên trên */
+		}
+        .vocab-option-btn {
+            font-size: 25px; /* Điều chỉnh kích thước font trên mobile tại đây nếu cần kích thước cố định */
+            padding: 10px;
+        }
+        
+        .control-button {
+            width: 40px;
+            height: 40px;
+            font-size: 14px;
+        }
+        
+        .floating-controls p#timeDisplay {
+            font-size: 20px;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header-box header-name">阮玉煌 - 习得汉语</div>
+        <div class="header-box header-ref">HSK79- 写作参考资料：第12题</div>
+        <div id="readingMode">
+            <div class="text-box" id="textDisplay">
+                <div id="textContent"></div>
+            </div>
+            
+        </div>
+
+        <div class="floating-controls" id="floatingControls">
+            <audio id="audioPlayer" src="lesson.mp3" controls></audio>
+            
+            <div class="time-row">
+                <p id="timeDisplay">00:00</p>
+                <div class="time-box-group">
+                    <span class="time-box" id="loopStart">--:--</span>
+                    <span class="time-box" id="loopEnd">--:--</span>
+                </div>
+                <div class="button-group">
+                    <button class="control-button loop-button" id="loopButton">Lặp</button>
+                    <button class="control-button clear-button" id="clearButton">Xóa</button>
+                </div>
+            </div>
+            
+            <div class="tua-buttons">
+                <button class="control-button" id="rewind5sButton">-5s</button>
+                <button class="control-button" id="rewind1sButton">-1s</button>
+                <button class="control-button" id="forward1sButton">+1s</button>
+                <button class="control-button" id="forward5sButton">+5s</button>
+            </div>
+            
+            <div class="action-buttons" id="fullControls">
+                <button class="control-button pause-play-button" id="pausePlayButton">Phát</button>
+                <button class="control-button toggle-button" id="toggleControlsButton">Ẩn</button>
+            </div>
+        </div>
+
+        <button id="showControlsButton">Hiện</button> 
+
+        <div id="vocabMode">
+            <div class="vocab-nav-bar">
+                <button id="vocabPrevBtn">◀</button>
+                <span id="vocabIndex">1/N</span>
+                <button id="vocabNextBtn">▶</button>
+            </div>
+            
+            <div id="ipaDisplayVocab" class="vocab-box">Hán tự</div> 
+
+            <div id="optionsContainer" class="vocab-box">
+                </div>
+        </div>
+
+    </div>
+
+    <audio id="correctAudio" src="Dung.mp3"></audio>
+    <audio id="wrongAudio" src="Sai.mp3"></audio>
+
+    <div class="fixed-bottom-controls">
+        <button id="contentModeBtn" class="mode-btn active-mode">Nội dung</button>
+        <button id="vocabModeBtn" class="mode-btn">Từ vựng</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        // =================================================================================
+        //                                      PHẦN DỮ LIỆU
+        // =================================================================================
+const textContentData = [
+            `要求：
+《论语》中说："见贤思齐焉，见不贤而内自省也。"意思是看到有德行的人就要想着向他看齐，看到品行不好的人就要反省自己是否也有类似的缺点。你是否赞同这种向榜样学习并自我反省的处世态度？请写一篇600字左右的文章，结合实际谈谈你对这句话的认识并论证你的观点。
+
+回答：
+以人为镜：论向榜样学习与从缺点自省的智慧
+《论语》中"见贤思齐焉，见不贤而内自省也"的箴言，揭示了一种深刻的人生智慧：他人既是我们认识自我的明镜，也是完善自我的阶梯。这种以人为镜的处世哲学，不仅是中国传统文化的重要遗产，更蕴含着超越时空的普世价值，对当代人的成长与发展仍具有重要的启示意义。
+
+人类文明史上，杰出人物犹如璀璨星辰，为后世指明方向。唐代诗人杜甫"会当凌绝顶，一览众山小"的胸襟，激励着无数后来者追求卓越；爱因斯坦永葆好奇心的探索精神，成为科学工作者的典范；特蕾莎修女无私奉献的人道主义情怀，树立了道德实践的标杆。法国作家罗曼·罗兰曾说："世界上只有一种真正的英雄主义，那就是认清生活的真相后依然热爱生活。"这些杰出人物之所以能够穿越时空影响后人，正是因为他们身上闪耀着人类共同珍视的精神品质。见贤思齐不是简单的模仿，而是在理解榜样内在精神的基础上，寻找适合自己的成长路径。
+
+从他人的不足中反观自身，同样是一种难能可贵的智慧。古希腊德尔斐神庙上"认识你自己"的箴言，与孔子的自省思想遥相呼应。北宋政治家司马光编纂《资治通鉴》，正是希望通过历史人物的得失来警示后人；日本明治维新时期的思想家们，通过反思幕府统治的弊端找到了改革的方向；德国战后对历 史的深刻反省，使其重新赢得了国际社会的尊重。英国历史学家汤因比在研究文明兴衰时发现，那些能够从他人错误中吸取教训的文明往往更具生命力。这种"见不贤而内自省"的态度，既是对他人的尊重，也是对自身负责的表现。
+
+在全球化深入发展的今天，这种处世智慧显得尤为珍贵。国际组织中的多元文化团队，需要成员既善于学习他国同事的长处，又能从文化冲突中反思自身局限；跨国企业的管理者，既要借鉴先进经验，又要避免生搬硬套；学术研究中的同行评议，本质上也是一种相互学习与促进的过程。瑞士的创新发展模式、新加坡的治理经验、北欧国家的社会福利制度，之所以能够被各国参考借鉴，正是因为这些国家在保持自身特色的同时，也始终保持着开放学习的心态。
+
+德国哲学家雅斯贝尔斯曾提出"轴心时代"理论，认为人类各大文明在公元前800至200年间不约而同地出现了深刻的精神觉醒。孔子、苏格拉底、释迦牟尼等思想家的智慧之所以能够跨越时空，正是因为他们都触及了人类自我完善的永恒命题。在文明交流日益频繁的今天，"见贤思齐，见不贤而内自省"的古老智慧，依然为我们提供着宝贵的精神资源。它提醒我们：在欣赏他人优点的同时不妄自菲薄，在反思他人缺点时不好高骛远，始终保持开放而清醒的认知态度。这种智慧，既是个人成长的阶梯，也是文明进步的基石。`
+        ];
+const dictionary = {
+    "论语": "Luận Ngữ",
+    "见贤思齐焉": "thấy người hiền \ntìm cách noi theo",
+    "见不贤而内自省也": "thấy khiếm khuyết \ncủa người thì tự xét mình",
+    "德行": "đức hạnh",
+    "向他看齐": "noi theo họ", 
+    "品行": "phẩm hạnh",
+    "反省": "tự xem xét",
+    "智慧": "trí tuệ",
+    "箴言": "châm ngôn",
+    "揭示": "hé lộ",
+    "阶梯": "bậc thang",
+    "处世哲学": "triết lý xử thế",
+    "遗产": "di sản",
+    "蕴含": "chứa đựng",
+    "超越时空": "vượt thời gian",
+    "普世价值": "giá trị phổ quát",
+    "启示": "chỉ dẫn",
+    "璀璨星辰": "vì sao sáng chói",
+    "杜甫": "Đỗ Phủ",
+    "会当凌绝顶": "hội đương tuyệt đỉnh",
+    "一览众山小": "nhất lãm chúng sơn tiểu",
+    "胸襟": "tấm lòng",
+    "卓越": "xuất chúng",
+    "爱因斯坦": "Einstein",
+    "永葆": "luôn giữ \n (duy trì lâu dài)",
+    "典范": "tấm gương",
+    "特蕾莎": "Teresa",
+    "修女": "Mẹ",
+    "无私奉献": "vị tha",
+    "罗曼·罗兰": "Romain Roland",
+    "闪耀": "tỏa sáng",
+    "精神品质": "phẩm chất tinh thần",
+    "难能可贵": "đáng quý",
+    "古希腊": "Hy Lạp cổ đại",
+    "德尔斐": "Delphi",
+    "神庙": "đền thờ",
+    "遥相呼应": "tương đồng vượt \n không gian",
+    "政治家": "nhà chính trị",
+    "司马光": "Tư Mã Quang",
+    "编纂": "biên soạn",
+    "资治通鉴": "Tư trị thông giám",
+    "警示后人": "cảnh tỉnh đời sau",
+    "明治维新": "Minh Trị Duy tân",
+    "幕府": "Mạc phủ",
+    "汤因比": "Toynbee",
+    "兴衰": "hưng thịnh và suy vong",
+    "全球化": "toàn cầu hóa",
+    "自身局限": "hạn chế của mình",
+    "跨国企业": "doanh nghiệp \nđa quốc gia",
+    "管理者": "nhà quản lý",
+    "生搬硬套": "áp dụng cứng nhắc",
+    "瑞士": "Thụy Sĩ",
+    "新加坡": "Singapore",
+    "社会福利制度": "chế độ phúc \nlợi xã hội",
+    "借鉴": "tham khảo",
+    "雅斯贝尔斯": "Karl Jaspers",
+    "轴心时代": "Thời đại trục",
+    "不约而同": "đồng loạt",
+    "精神觉醒": "thức tỉnh tinh thần",
+    "孔子": "Khổng Tử",
+    "苏格拉底": "Socrates",
+    "释迦牟尼": "Đức Phật",
+    "跨越时空": "vượt thời gian",
+    "触及": "chạm tới",
+    "永恒命题": "chủ đề vĩnh hằng",
+    "妄自菲薄": "tự ti",
+    "好高骛远": "kiêu ngạo",
+    "基石": "nền tảng"
+};
+const hanziArray = [
+    "要", "求", "论", "语", "中", "说", "见", "贤", "思", "齐", "焉", "见", "不", "贤", "而", "内", "自", "省", "也", "意", "思", "是", "看", "到", "有", "德", "行", "的", "人", "就", "要", "想", "着", "向", "他", "看", "齐", "看", "到", "品", "行", "不", "好", "的", "人", "就", "要", "反", "省", "自", "己", "是", "否", "也", "有", "类", "似", "的", "缺", "点", "你", "是", "否", "赞", "同", "这", "种", "向", "榜", "样", "学", "习", "并", "自", "我", "反", "省", "的", "处", "世", "态", "度", "请", "写", "一", "篇", "字", "左", "右", "的", "文", "章", "结", "合", "实", "际", "谈", "谈", "你", "对", "这", "句", "话", "的", "认", "识", "并", "论", "证", "你", "的", "观", "点", "回", "答", "以", "人", "为", "镜", "论", "向", "榜", "样", "学", "习", "与", "从", "缺", "点", "自", "省", "的", "智", "慧", "论", "语", "中", "见", "贤", "思", "齐", "焉", "见", "不", "贤", "而", "内", "自", "省", "也", "的", "箴", "言", "揭", "示", "了", "一", "种", "深", "刻", "的", "人", "生", "智", "慧", "他", "人", "既", "是", "我", "们", "认", "识", "自", "我", "的", "明", "镜", "也", "是", "完", "善", "自", "我", "的", "阶", "梯", "这", "种", "以", "人", "为", "镜", "的", "处", "世", "哲", "学", "不", "仅", "是", "中", "国", "传", "统", "文", "化", "的", "重", "要", "遗", "产", "更", "蕴", "含", "着", "超", "越", "时", "空", "的", "普", "世", "价", "值", "对", "当", "代", "人", "的", "成", "长", "与", "发", "展", "仍", "具", "有", "重", "要", "的", "启", "示", "意", "义", "人", "类", "文", "明", "史", "上", "杰", "出", "人", "物", "犹", "如", "璀", "璨", "星", "辰", "为", "后", "世", "指", "明", "方", "向", "唐", "代", "诗", "人", "杜", "甫", "会", "当", "凌", "绝", "顶", "一", "览", "众", "山", "小", "的", "胸", "襟", "激", "励", "着", "无", "数", "后", "来", "者", "追", "求", "卓", "越", "爱", "因", "斯", "坦", "永", "葆", "好", "奇", "心", "的", "探", "索", "精", "神", "成", "为", "科", "学", "工", "作", "者", "的", "典", "范", "特", "蕾", "莎", "修", "女", "无", "私", "奉", "献", "的", "人", "道", "主", "义", "情", "怀", "树", "立", "了", "道", "德", "实", "践", "的", "标", "杆", "法", "国", "作", "家", "罗", "曼", "罗", "兰", "曾", "说", "世", "界", "上", "只", "有", "一", "种", "真", "正", "的", "英", "雄", "主", "义", "那", "就", "是", "认", "清", "生", "活", "的", "真", "相", "后", "依", "然", "热", "爱", "生", "活", "这", "些", "杰", "出", "人", "物", "之", "所", "以", "能", "够", "穿", "越", "时", "空", "影", "响", "后", "人", "正", "是", "因", "为", "他", "们", "身", "上", "闪", "耀", "着", "人", "类", "共", "同", "珍", "视", "的", "精", "神", "品", "质", "见", "贤", "思", "齐", "不", "是", "简", "单", "的", "模", "仿", "而", "是", "在", "理", "解", "榜", "样", "内", "在", "精", "神", "的", "基", "础", "上", "寻", "找", "适", "合", "自", "己", "的", "成", "长", "路", "径", "从", "他", "人", "的", "不", "足", "中", "反", "观", "自", "身", "同", "样", "是", "一", "种", "难", "能", "可", "贵", "的", "智", "慧", "古", "希", "腊", "德", "尔", "斐", "神", "庙", "上", "认", "识", "你", "自", "己", "的", "箴", "言", "与", "孔", "子", "的", "自", "省", "思", "想", "遥", "相", "呼", "应", "北", "宋", "政", "治", "家", "司", "马", "光", "编", "纂", "资", "治", "通", "鉴", "正", "是", "希", "望", "通", "过", "历", "史", "人", "物", "的", "得", "失", "来", "警", "示", "后", "人", "日", "本", "明", "治", "维", "新", "时", "期", "的", "思", "想", "家", "们", "通", "过", "反", "思", "幕", "府", "统", "治", "的", "弊", "端", "找", "到", "了", "改", "革", "的", "方", "向", "德", "国", "战", "后", "对", "历", "史", "的", "深", "刻", "反", "省", "使", "其", "重", "新", "赢", "得", "了", "国", "际", "社", "会", "的", "尊", "重", "英", "国", "历", "史", "学", "家", "汤", "因", "比", "在", "研", "究", "文", "明", "兴", "衰", "时", "发", "现", "那", "些", "能", "够", "从", "他", "人", "错", "误", "中", "吸", "取", "教", "训", "的", "文", "明", "往", "往", "更", "具", "生", "命", "力", "这", "种", "见", "不", "贤", "而", "内", "自", "省", "的", "态", "度", "既", "是", "对", "他", "人", "的", "尊", "重", "也", "是", "对", "自", "身", "负", "责", "的", "表", "现", "在", "全", "球", "化", "深", "入", "发", "展", "的", "今", "天", "这", "种", "处", "世", "智", "慧", "显", "得", "尤", "为", "珍", "贵", "国", "际", "组", "织", "中", "的", "多", "元", "文", "化", "团", "队", "需", "要", "成", "员", "既", "善", "于", "学", "习", "他", "国", "同", "事", "的", "长", "处", "又", "能", "从", "文", "化", "冲", "突", "中", "反", "思", "自", "身", "局", "限", "跨", "国", "企", "业", "的", "管", "理", "者", "既", "要", "借", "鉴", "先", "进", "经", "验", "又", "要", "避", "免", "生", "搬", "硬", "套", "学", "术", "研", "究", "中", "的", "同", "行", "评", "议", "本", "质", "上", "也", "是", "一", "种", "相", "互", "学", "习", "与", "促", "进", "的", "过", "程", "瑞", "士", "的", "创", "新", "发", "展", "模", "式", "新", "加", "坡", "的", "治", "理", "经", "验", "北", "欧", "国", "家", "的", "社", "会", "福", "利", "制", "度", "之", "所", "以", "能", "够", "被", "各", "国", "参", "考", "借", "鉴", "正", "是", "因", "为", "这", "些", "国", "家", "在", "保", "持", "自", "身", "特", "色", "的", "同", "时", "也", "始", "终", "保", "持", "着", "开", "放", "学", "习", "的", "心", "态", "德", "国", "哲", "学", "家", "雅", "斯", "贝", "尔", "斯", "曾", "提", "出", "轴", "心", "时", "代", "理", "论", "认", "为", "人", "类", "各", "大", "文", "明", "在", "公", "元", "前", "至", "年", "间", "不", "约", "而", "同", "地", "出", "现", "了", "深", "刻", "的", "精", "神", "觉", "醒", "孔", "子", "苏", "格", "拉", "底", "释", "迦", "牟", "尼", "等", "思", "想", "家", "的", "智", "慧", "之", "所", "以", "能", "够", "跨", "越", "时", "空", "正", "是", "因", "为", "他", "们", "都", "触", "及", "了", "人", "类", "自", "我", "完", "善", "的", "永", "恒", "命", "题", "在", "文", "明", "交", "流", "日", "益", "频", "繁", "的", "今", "天", "见", "贤", "思", "齐", "见", "不", "贤", "而", "内", "自", "省", "的", "古", "老", "智", "慧", "依", "然", "为", "我", "们", "提", "供", "着", "宝", "贵", "的", "精", "神", "资", "源", "它", "提", "醒", "我", "们", "在", "欣", "赏", "他", "人", "优", "点", "的", "同", "时", "不", "妄", "自", "菲", "薄", "在", "反", "思", "他", "人", "缺", "点", "时", "不", "好", "高", "骛", "远", "始", "终", "保", "持", "开", "放", "而", "清", "醒", "的", "认", "知", "态", "度", "这", "种", "智", "慧", "既", "是", "个", "人", "成", "长", "的", "阶", "梯", "也", "是", "文", "明", "进", "步", "的", "基", "石"
+];
+const pinyinArray = [
+    "yāo", "qiú", "lún", "yǔ", "zhōng", "shuō", "jiàn", "xián", "sī", "qí", "yān", "jiàn", "bù", "xián", "ér", "nèi", "zì", "xǐng", "yě", "yì", "sī", "shì", "kàn", "dào", "yǒu", "dé", "xíng", "de", "rén", "jiù", "yào", "xiǎng", "zhe", "xiàng", "tā", "kàn", "qí", "kàn", "dào", "pǐn", "xíng", "bù", "hǎo", "de", "rén", "jiù", "yào", "fǎn", "xǐng", "zì", "jǐ", "shì", "fǒu", "yě", "yǒu", "lèi", "shì", "de", "quē", "diǎn", "nǐ", "shì", "fǒu", "zàn", "tóng", "zhè", "zhǒng", "xiàng", "bǎng", "yàng", "xué", "xí", "bìng", "zì", "wǒ", "fǎn", "xǐng", "de", "chǔ", "shì", "tài", "dù", "qǐng", "xiě", "yī", "piān", "zì", "zuǒ", "yòu", "de", "wén", "zhāng", "jié", "hé", "shí", "jì", "tán", "tán", "nǐ", "duì", "zhè", "jù", "huà", "de", "rèn", "shí", "bìng", "lùn", "zhèng", "nǐ", "de", "guān", "diǎn", "huí", "dá", "yǐ", "rén", "wéi", "jìng", "lùn", "xiàng", "bǎng", "yàng", "xué", "xí", "yǔ", "cóng", "quē", "diǎn", "zì", "xǐng", "de", "zhì", "huì", "lún", "yǔ", "zhōng", "jiàn", "xián", "sī", "qí", "yān", "jiàn", "bù", "xián", "ér", "nèi", "zì", "xǐng", "yě", "de", "zhēn", "yán", "jiē", "shì", "le", "yī", "zhǒng", "shēn", "kè", "de", "rén", "shēng", "zhì", "huì", "tā", "rén", "jì", "shì", "wǒ", "men", "rèn", "shí", "zì", "wǒ", "de", "míng", "jìng", "yě", "shì", "wán", "shàn", "zì", "wǒ", "de", "jiē", "tī", "zhè", "zhǒng", "yǐ", "rén", "wéi", "jìng", "de", "chǔ", "shì", "zhé", "xué", "bù", "jǐn", "shì", "zhōng", "guó", "chuán", "tǒng", "wén", "huà", "de", "zhòng", "yào", "yí", "chǎn", "gèng", "yùn", "hán", "zhe", "chāo", "yuè", "shí", "kōng", "de", "pǔ", "shì", "jià", "zhí", "duì", "dāng", "dài", "rén", "de", "chéng", "zhǎng", "yǔ", "fā", "zhǎn", "réng", "jù", "yǒu", "zhòng", "yào", "de", "qǐ", "shì", "yì", "yì", "rén", "lèi", "wén", "míng", "shǐ", "shàng", "jié", "chū", "rén", "wù", "yóu", "rú", "cuǐ", "càn", "xīng", "chén", "wèi", "hòu", "shì", "zhǐ", "míng", "fāng", "xiàng", "táng", "dài", "shī", "rén", "dù", "fǔ", "huì", "dāng", "líng", "jué", "dǐng", "yī", "lǎn", "zhòng", "shān", "xiǎo", "de", "xiōng", "jīn", "jī", "lì", "zhe", "wú", "shù", "hòu", "lái", "zhě", "zhuī", "qiú", "zhuó", "yuè", "ài", "yīn", "sī", "tǎn", "yǒng", "bǎo", "hào", "qí", "xīn", "de", "tàn", "suǒ", "jīng", "shén", "chéng", "wéi", "kē", "xué", "gōng", "zuò", "zhě", "de", "diǎn", "fàn", "tè", "lěi", "shā", "xiū", "nǚ", "wú", "sī", "fèng", "xiàn", "de", "rén", "dào", "zhǔ", "yì", "qíng", "huái", "shù", "lì", "le", "dào", "dé", "shí", "jiàn", "de", "biāo", "gān", "fǎ", "guó", "zuò", "jiā", "luó", "màn", "luó", "lán", "céng", "shuō", "shì", "jiè", "shàng", "zhǐ", "yǒu", "yī", "zhǒng", "zhēn", "zhèng", "de", "yīng", "xióng", "zhǔ", "yì", "nà", "jiù", "shì", "rèn", "qīng", "shēng", "huó", "de", "zhēn", "xiàng", "hòu", "yī", "rán", "rè", "ài", "shēng", "huó", "zhè", "xiē", "jié", "chū", "rén", "wù", "zhī", "suǒ", "yǐ", "néng", "gòu", "chuān", "yuè", "shí", "kōng", "yǐng", "xiǎng", "hòu", "rén", "zhèng", "shì", "yīn", "wèi", "tā", "men", "shēn", "shàng", "shǎn", "yào", "zhe", "rén", "lèi", "gòng", "tóng", "zhēn", "shì", "de", "jīng", "shén", "pǐn", "zhì", "jiàn", "xián", "sī", "qí", "bù", "shì", "jiǎn", "dān", "de", "mó", "fǎng", "ér", "shì", "zài", "lǐ", "jiě", "bǎng", "yàng", "nèi", "zài", "jīng", "shén", "de", "jī", "chǔ", "shàng", "xún", "zhǎo", "shì", "hé", "zì", "jǐ", "de", "chéng", "zhǎng", "lù", "jìng", "cóng", "tā", "rén", "de", "bù", "zú", "zhōng", "fǎn", "guān", "zì", "shēn", "tóng", "yàng", "shì", "yī", "zhǒng", "nán", "néng", "kě", "guì", "de", "zhì", "huì", "gǔ", "xī", "là", "dé", "ěr", "fěi", "shén", "miào", "shàng", "rèn", "shí", "nǐ", "zì", "jǐ", "de", "zhēn", "yán", "yǔ", "kǒng", "zǐ", "de", "zì", "shěng", "sī", "xiǎng", "yáo", "xiāng", "hū", "yìng", "běi", "sòng", "zhèng", "zhì", "jiā", "sī", "mǎ", "guāng", "biān", "zuǎn", "zī", "zhì", "tōng", "jiàn", "zhèng", "shì", "xī", "wàng", "tōng", "guò", "lì", "shǐ", "rén", "wù", "de", "dé", "shī", "lái", "jǐng", "shì", "hòu", "rén", "rì", "běn", "míng", "zhì", "wéi", "xīn", "shí", "qī", "de", "sī", "xiǎng", "jiā", "men", "tōng", "guò", "fǎn", "sī", "mù", "fǔ", "tǒng", "zhì", "de", "bì", "duān", "zhǎo", "dào", "le", "gǎi", "gé", "de", "fāng", "xiàng", "dé", "guó", "zhàn", "hòu", "duì", "lì", "shǐ", "de", "shēn", "kè", "fǎn", "xǐng", "shǐ", "qí", "chóng", "xīn", "yíng", "dé", "le", "guó", "jì", "shè", "huì", "de", "zūn", "zhòng", "yīng", "guó", "lì", "shǐ", "xué", "jiā", "tāng", "yīn", "bǐ", "zài", "yán", "jiū", "wén", "míng", "xīng", "shuāi", "shí", "fā", "xiàn", "nà", "xiē", "néng", "gòu", "cóng", "tā", "rén", "cuò", "wù", "zhōng", "xī", "qǔ", "jiào", "xùn", "de", "wén", "míng", "wǎng", "wǎng", "gèng", "jù", "shēng", "mìng", "lì", "zhè", "zhǒng", "jiàn", "bù", "xián", "ér", "nèi", "zì", "xǐng", "de", "tài", "dù", "jì", "shì", "duì", "tā", "rén", "de", "zūn", "zhòng", "yě", "shì", "duì", "zì", "shēn", "fù", "zé", "de", "biǎo", "xiàn", "zài", "quán", "qiú", "huà", "shēn", "rù", "fā", "zhǎn", "de", "jīn", "tiān", "zhè", "zhǒng", "chǔ", "shì", "zhì", "huì", "xiǎn", "de", "yóu", "wéi", "zhēn", "guì", "guó", "jì", "zǔ", "zhī", "zhōng", "de", "duō", "yuán", "wén", "huà", "tuán", "duì", "xū", "yào", "chéng", "yuán", "jì", "shàn", "yú", "xué", "xí", "tā", "guó", "tóng", "shì", "de", "cháng", "chù", "yòu", "néng", "cóng", "wén", "huà", "chōng", "tū", "zhōng", "fǎn", "sī", "zì", "shēn", "jú", "xiàn", "kuà", "guó", "qǐ", "yè", "de", "guǎn", "lǐ", "zhě", "jì", "yào", "jiè", "jiàn", "xiān", "jìn", "jīng", "yàn", "yòu", "yào", "bì", "miǎn", "shēng", "bān", "yìng", "tào", "xué", "shù", "yán", "jiū", "zhōng", "de", "tóng", "háng", "píng", "yì", "běn", "zhì", "shàng", "yě", "shì", "yī", "zhǒng", "xiāng", "hù", "xué", "xí", "yǔ", "cù", "jìn", "de", "guò", "chéng", "ruì", "shì", "de", "chuàng", "xīn", "fā", "zhǎn", "mó", "shì", "xīn", "jiā", "pō", "de", "zhì", "lǐ", "jīng", "yàn", "běi", "ōu", "guó", "jiā", "de", "shè", "huì", "fú", "lì", "zhì", "dù", "zhī", "suǒ", "yǐ", "néng", "gòu", "bèi", "gè", "guó", "cān", "kǎo", "jiè", "jiàn", "zhèng", "shì", "yīn", "wèi", "zhè", "xiē", "guó", "jiā", "zài", "bǎo", "chí", "zì", "shēn", "tè", "sè", "de", "tóng", "shí", "yě", "shǐ", "zhōng", "bǎo", "chí", "zhe", "kāi", "fàng", "xué", "xí", "de", "xīn", "tài", "dé", "guó", "zhé", "xué", "jiā", "yǎ", "sī", "bèi", "ěr", "sī", "céng", "tí", "chū", "zhóu", "xīn", "shí", "dài", "lǐ", "lùn", "rèn", "wéi", "rén", "lèi", "gè", "dà", "wén", "míng", "zài", "gōng", "yuán", "qián", "zhì", "nián", "jiān", "bù", "yuē", "ér", "tóng", "de", "chū", "xiàn", "le", "shēn", "kè", "de", "jīng", "shén", "jué", "xǐng", "kǒng", "zǐ", "sū", "gé", "lā", "dǐ", "shì", "jiā", "móu", "ní", "děng", "sī", "xiǎng", "jiā", "de", "zhì", "huì", "zhī", "suǒ", "yǐ", "néng", "gòu", "kuà", "yuè", "shí", "kōng", "zhèng", "shì", "yīn", "wèi", "tā", "men", "dōu", "chù", "jí", "le", "rén", "lèi", "zì", "wǒ", "wán", "shàn", "de", "yǒng", "héng", "mìng", "tí", "zài", "wén", "míng", "jiāo", "liú", "rì", "yì", "pín", "fán", "de", "jīn", "tiān", "jiàn", "xián", "sī", "qí", "jiàn", "bù", "xián", "ér", "nèi", "zì", "xǐng", "de", "gǔ", "lǎo", "zhì", "huì", "yī", "rán", "wèi", "wǒ", "men", "tí", "gōng", "zhe", "bǎo", "guì", "de", "jīng", "shén", "zī", "yuán", "tā", "tí", "xǐng", "wǒ", "men", "zài", "xīn", "shǎng", "tā", "rén", "yōu", "diǎn", "de", "tóng", "shí", "bù", "wàng", "zì", "fěi", "bó", "zài", "fǎn", "sī", "tā", "rén", "quē", "diǎn", "shí", "bù", "hào", "gāo", "wù", "yuǎn", "shǐ", "zhōng", "bǎo", "chí", "kāi", "fàng", "ér", "qīng", "xǐng", "de", "rèn", "zhī", "tài", "dù", "zhè", "zhǒng", "zhì", "huì", "jì", "shì", "gè", "rén", "chéng", "zhǎng", "de", "jiē", "tī", "yě", "shì", "wén", "míng", "jìn", "bù", "de", "jī", "shí"
+];
+
+        
+        // Lấy danh sách các từ/cụm cần kiểm tra (keys của dictionary)
+        const vocabWords = Object.keys(dictionary).filter(key => /[\u4e00-\u9fa5]/.test(key));
+        // Lấy danh sách tất cả các bản dịch (values của dictionary)
+        const allTranslations = Object.values(dictionary).map(t => t.replace(/\n/g, '<br>'));
+        
+        // Tạo đối tượng ánh xạ từ Hán tự chuẩn hóa đến Pinyin đầu tiên (Duy trì cho chế độ Reading)
+        const wordToIPA = {}; 
+        hanziArray.forEach((word, index) => {
+            const normalizedWord = word.replace(/[《》,.:“”]/g, '').trim(); 
+            if (normalizedWord && !wordToIPA[normalizedWord]) {
+                wordToIPA[normalizedWord] = pinyinArray[index];
+            }
+        });
+
+
+        // =================================================================================
+        //                                      BIẾN VÀ ELEMENT
+        // =================================================================================
+        const textDisplay = document.getElementById('textDisplay');
+        const textContent = document.getElementById('textContent');
+        const contentModeBtn = document.getElementById('contentModeBtn');
+        const vocabModeBtn = document.getElementById('vocabModeBtn');
+        const readingModeDiv = document.getElementById('readingMode');
+        const vocabModeDiv = document.getElementById('vocabMode');
+        const floatingControls = document.getElementById('floatingControls'); 
+
+        // Vocab Mode Elements
+        const vocabPrevBtn = document.getElementById('vocabPrevBtn');
+        const vocabNextBtn = document.getElementById('vocabNextBtn');
+        const vocabIndexSpan = document.getElementById('vocabIndex');
+        const questionDisplay = document.getElementById('ipaDisplayVocab'); 
+        const optionsContainer = document.getElementById('optionsContainer'); 
+        const correctAudio = document.getElementById('correctAudio');
+        const wrongAudio = document.getElementById('wrongAudio');
+
+        // Audio Elements
+        const audioPlayer = document.getElementById("audioPlayer");
+        const timeDisplay = document.getElementById("timeDisplay");
+        const loopStart = document.getElementById("loopStart");
+        const loopEnd = document.getElementById("loopEnd");
+        const loopButton = document.getElementById("loopButton");
+        const clearButton = document.getElementById("clearButton");
+        const rewind5sButton = document.getElementById("rewind5sButton");
+        const rewind1sButton = document.getElementById("rewind1sButton");
+        const forward1sButton = document.getElementById("forward1sButton");
+        const forward5sButton = document.getElementById("forward5sButton");
+        const pausePlayButton = document.getElementById("pausePlayButton");
+        const toggleControlsButton = document.getElementById("toggleControlsButton");
+        const showControlsButton = document.getElementById('showControlsButton');
+
+        
+        const horizontalPadding = 20;
+        const verticalPadding = 50;
+        
+        let currentMode = 'reading'; 
+        let currentVocabIndex = 0;
+
+        let isControlsHidden = true; 
+        let scrollPosition = 0;
+
+        // =================================================================================
+        //                                      CHỨC NĂNG CHUNG (Giữ nguyên)
+        // =================================================================================
+
+        function shuffleArray(a) {
+            const arr = [...a];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1)); 
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function applyPadding() {
+            textContent.style.paddingLeft = `${horizontalPadding}px`;
+            textContent.style.paddingRight = `${horizontalPadding}px`;
+            textContent.style.paddingTop = `${verticalPadding}px`;
+            textContent.style.paddingBottom = `${verticalPadding}px`;
+        }
+        
+        function updateAudioControlsDisplay() {
+            if (isControlsHidden) {
+                floatingControls.style.display = 'none';
+                showControlsButton.style.display = 'flex';
+                toggleControlsButton.textContent = 'Ẩn';
+            } else {
+                floatingControls.style.display = 'block';
+                showControlsButton.style.display = 'none';
+                toggleControlsButton.textContent = 'Ẩn';
+            }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            if (mode === 'reading') {
+                readingModeDiv.style.display = 'flex';
+                vocabModeDiv.style.display = 'none';
+                
+                updateAudioControlsDisplay(); 
+                
+                setTimeout(() => {
+                    window.scrollTo(0, scrollPosition);
+                }, 0); 
+
+                contentModeBtn.classList.add('active-mode');
+                vocabModeBtn.classList.remove('active-mode');
+            } else if (mode === 'vocab') {
+                
+                scrollPosition = window.scrollY; 
+                
+                readingModeDiv.style.display = 'none';
+                vocabModeDiv.style.display = 'block';
+                
+                floatingControls.style.display = 'none'; 
+                showControlsButton.style.display = 'none'; 
+                
+                audioPlayer.pause();
+                
+                initializeVocabMode();
+                
+                contentModeBtn.classList.remove('active-mode');
+                vocabModeBtn.classList.add('active-mode');
+            }
+        }
+        
+        window.addEventListener('scroll', () => {
+            if (currentMode === 'reading') {
+                scrollPosition = window.scrollY;
+            }
+        });
+
+
+        // =================================================================================
+        //                                      PHẦN READING MODE (Giữ nguyên)
+        // =================================================================================
+
+        function normalizeWord(word) {
+            return word.replace(/[《》,.:“”]/g, '').trim(); 
+        }
+
+        const normalizedWordToIndices = {};
+        hanziArray.map(word => normalizeWord(word)).forEach((word, index) => {
+            if (word) { 
+                if (!normalizedWordToIndices[word]) {
+                    normalizedWordToIndices[word] = [];
+                }
+                normalizedWordToIndices[word].push(index);
+            }
+        });
+        
+        const wordUsageCount = {}; 
+
+        function getNextWordIndex(normalizedWord) { 
+            if (!normalizedWordToIndices[normalizedWord]) {
+                return undefined;
+            }
+
+            if (!wordUsageCount[normalizedWord]) {
+                wordUsageCount[normalizedWord] = 0;
+            }
+
+            const currentCount = wordUsageCount[normalizedWord];
+            const indices = normalizedWordToIndices[normalizedWord];
+
+            if (currentCount < indices.length) {
+                const index = indices[currentCount];
+                wordUsageCount[normalizedWord]++;
+                return index;
+            }
+            return undefined;
+        }
+
+        const sortedDictionaryKeys = Object.keys(dictionary)
+            .filter(key => /[\u4e00-\u9fa5]/.test(key))
+            .sort((a, b) => b.length - a.length);
+
+        function getPinyinForChar(char) {
+            return wordToIPA[normalizeWord(char)] || '';
+        }
+        
+        function renderText(text) {
+            let result = '';
+            let i = 0; 
+            
+            let trimmedText = text.trimStart();
+            let startSpaceLength = text.length - trimmedText.length;
+            if (startSpaceLength > 0) {
+                result += text.substring(0, startSpaceLength).replace(/\n/g, '<br>').replace(/\s/g, '&nbsp;');
+                i += startSpaceLength;
+            }
+            text = trimmedText;
+
+            while (i < text.length) {
+                let tokenToUse = '';
+                let translationText = null;
+                let pinyinText = '';
+                let matched = false;
+                
+                for (const key of sortedDictionaryKeys) {
+                    if (text.slice(i).startsWith(key)) {
+                        tokenToUse = key;
+                        translationText = dictionary[key].replace(/\n/g, '<br>');
+                        
+                        pinyinText = tokenToUse.split('').map(char => getPinyinForChar(char)).join(' ');
+                        
+                        matched = true;
+                        break; 
+                    }
+                }
+                
+                if (matched) {
+                    const fullToken = tokenToUse;
+                    let wordHtml = `<span class="translated-word"><span class="translation">${translationText}</span><span class="ipa-word"><span class="ipa">${pinyinText}</span><span class="original">${fullToken}</span></span></span>`;
+                    result += wordHtml;
+                    i += fullToken.length; 
+                    
+                } else {
+                    const char = text[i];
+                    
+                    if (char.match(/\s/)) {
+                        let spaceEnd = i + 1;
+                        while (spaceEnd < text.length && text[spaceEnd].match(/\s/)) {
+                            spaceEnd++;
+                        }
+                        const spaceChunk = text.slice(i, spaceEnd);
+                        result += spaceChunk.replace(/\n/g, '<br>').replace(/\s/g, '&nbsp;');
+                        i = spaceEnd;
+                    } else if (char.match(/^[《》:;,.“”]$/)) { 
+                        result += char;
+                        i++;
+                    } else if (/[\u4e00-\u9fa5]/.test(char)) {
+                        tokenToUse = char;
+                        pinyinText = getPinyinForChar(char);
+                        
+                        let charHtml = `<span class="ipa-word"><span class="ipa">${pinyinText}</span><span class="original">${tokenToUse}</span></span>`;
+                        result += charHtml;
+                        i++;
+                    } else {
+                        result += char.replace(/\n/g, '<br>');
+                        i++;
+                    }
+                }
+            }
+
+            result = result.trimEnd().replace(/&nbsp;$/g, '');
+
+            textContent.innerHTML = result;
+        }
+
+        function initializeTextContent() {
+            renderText(textContentData[0]); 
+            applyPadding();
+        }
+
+        // --- Audio Control Logic (Giữ nguyên) ---
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimeDisplay(displayElement) {
+            displayElement.textContent = formatTime(audioPlayer.currentTime);
+        }
+
+        let customLoopStart = null;
+        let customLoopEnd = null;
+        let clickCount = 0;
+        let isLooping = false;
+
+        const updateInterval = setInterval(() => updateTimeDisplay(timeDisplay), 1000);
+
+        audioPlayer.ontimeupdate = function() {
+            updateTimeDisplay(timeDisplay);
+            if (isLooping && customLoopStart !== null && customLoopEnd !== null) {
+                if (audioPlayer.currentTime >= customLoopEnd) {
+                    audioPlayer.currentTime = customLoopStart;
+                }
+            }
+        };
+
+        timeDisplay.onclick = () => {
+            if (audioPlayer.paused) {
+                clickCount++;
+                if (clickCount === 1) {
+                    customLoopStart = audioPlayer.currentTime;
+                    loopStart.textContent = formatTime(customLoopStart);
+                } else if (clickCount === 2) {
+                    customLoopEnd = audioPlayer.currentTime;
+                    if (customLoopEnd <= customLoopStart) {
+                        customLoopEnd = null;
+                        loopEnd.textContent = "--:--";
+                    } else {
+                        loopEnd.textContent = formatTime(customLoopEnd);
+                    }
+                    clickCount = 0;
+                }
+            }
+        };
+
+        rewind5sButton.onclick = () => {
+            if (!isLooping) {
+                audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 5);
+                updateTimeDisplay(timeDisplay);
+            }
+        };
+        rewind1sButton.onclick = () => {
+            if (!isLooping) {
+                audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 1);
+                updateTimeDisplay(timeDisplay);
+            }
+        };
+        forward1sButton.onclick = () => {
+            if (!isLooping) {
+                audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 1);
+                updateTimeDisplay(timeDisplay);
+            }
+        };
+        forward5sButton.onclick = () => {
+            if (!isLooping) {
+                audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 5);
+                updateTimeDisplay(timeDisplay);
+            }
+        };
+
+        pausePlayButton.onclick = () => {
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                pausePlayButton.textContent = "Dừng"; 
+            } else {
+                audioPlayer.pause();
+                pausePlayButton.textContent = "Phát"; 
+            }
+        };
+
+        loopButton.onclick = () => {
+            if (customLoopStart !== null && customLoopEnd !== null) {
+                audioPlayer.currentTime = customLoopStart;
+                audioPlayer.play();
+                isLooping = true;
+                rewind5sButton.disabled = true;
+                rewind1sButton.disabled = true;
+                forward1sButton.disabled = true;
+                forward5sButton.disabled = true;
+            }
+        };
+
+        clearButton.onclick = () => {
+            customLoopStart = null;
+            customLoopEnd = null;
+            loopStart.textContent = "--:--";
+            loopEnd.textContent = "--:--";
+            clickCount = 0;
+            isLooping = false;
+            rewind5sButton.disabled = false;
+            rewind1sButton.disabled = false;
+            forward1sButton.disabled = false;
+            forward5sButton.disabled = false;
+        };
+        
+        toggleControlsButton.onclick = () => {
+            isControlsHidden = true;
+            updateAudioControlsDisplay();
+        };
+
+        showControlsButton.onclick = () => {
+            isControlsHidden = false;
+            updateAudioControlsDisplay();
+        };
+
+
+        audioPlayer.onpause = audioPlayer.onended = function() {
+            pausePlayButton.textContent = "Phát"; 
+        };
+
+
+        // =================================================================================
+        //                                      PHẦN VOCAB MODE (Từ vựng) ĐÃ CẬP NHẬT
+        // =================================================================================
+
+        // NEW: Hàm định dạng Hán tự với Pinyin bên trên cho chế độ Từ vựng
+        function formatHanziWithPinyin(word) {
+            let html = '';
+            // Tách từ thành từng ký tự, bao gồm cả dấu câu (nếu có)
+            const chars = word.split(''); 
+            chars.forEach(char => {
+                const pinyin = getPinyinForChar(char);
+                
+                // Chỉ bọc Hán tự trong cấu trúc này, bỏ qua dấu câu/ký tự không phải Hán tự
+                if (/[\u4e00-\u9fa5]/.test(char)) {
+                    html += `<span class="vocab-hanzi-char">
+                                <span class="vocab-pinyin">${pinyin}</span>
+                                <span class="vocab-original">${char}</span>
+                            </span>`;
+                } else {
+                    // Hiển thị dấu câu/ký tự khác đơn thuần
+                    html += char;
+                }
+            });
+            return html;
+        }
+
+        function initializeVocabMode() {
+            if (vocabWords.length === 0) {
+                vocabIndexSpan.textContent = "No words";
+                questionDisplay.textContent = "Không có từ vựng nào trong từ điển.";
+                if (optionsContainer) optionsContainer.innerHTML = '';
+                return;
+            }
+            
+            if (currentVocabIndex >= vocabWords.length) currentVocabIndex = 0;
+            if (currentVocabIndex < 0) currentVocabIndex = vocabWords.length - 1;
+            
+            const currentChineseWord = vocabWords[currentVocabIndex];
+            const correctTranslation = dictionary[currentChineseWord].replace(/\n/g, '<br>');
+            
+            vocabIndexSpan.textContent = `${currentVocabIndex + 1}/${vocabWords.length}`;
+            
+            // CẬP NHẬT: Sử dụng hàm mới để hiển thị Hán tự và Pinyin
+            questionDisplay.innerHTML = formatHanziWithPinyin(currentChineseWord); 
+            
+            // 1. Tạo các đáp án sai
+            const wrongTranslations = allTranslations.filter(t => t !== correctTranslation);
+            const shuffledWrong = shuffleArray(wrongTranslations);
+            
+            // Lấy 2 đáp án sai
+            const incorrectOptions = shuffledWrong.slice(0, 2); 
+            
+            // 2. Gom tất cả các đáp án (1 đúng, 2 sai)
+            let options = [
+                { text: correctTranslation, isCorrect: true },
+                { text: incorrectOptions[0] || 'Đáp án sai A', isCorrect: false },
+                { text: incorrectOptions[1] || 'Đáp án sai B', isCorrect: false },
+            ];
+            
+            // Đảm bảo các đáp án hiển thị là duy nhất
+            let uniqueOptions = [];
+            let optionTexts = new Set();
+            let fallbackIndex = 0;
+            
+            options.forEach(opt => {
+                let currentText = opt.text;
+                let isUnique = !optionTexts.has(currentText);
+
+                if (opt.isCorrect && !isUnique) {
+                    // Nếu đáp án đúng bị trùng với đáp án sai, điều chỉnh đáp án sai
+                    isUnique = true; 
+                } else if (!opt.isCorrect && !isUnique) {
+                    // Đáp án sai bị trùng, cố gắng tìm đáp án thay thế
+                    let foundFallback = false;
+                    for (let i = fallbackIndex; i < allTranslations.length; i++) {
+                        if (!optionTexts.has(allTranslations[i])) {
+                            currentText = allTranslations[i];
+                            fallbackIndex = i + 1;
+                            foundFallback = true;
+                            isUnique = true;
+                            break;
+                        }
+                    }
+                    if (!foundFallback) {
+                        currentText = `[Khác] ${uniqueOptions.length + 1}`; 
+                        isUnique = true;
+                    }
+                }
+                
+                if (isUnique) {
+                    uniqueOptions.push({ text: currentText, isCorrect: opt.isCorrect });
+                    optionTexts.add(currentText);
+                }
+            });
+
+            while (uniqueOptions.length < 3) {
+                uniqueOptions.push({ text: `[Khác] ${uniqueOptions.length + 1}`, isCorrect: false });
+            }
+            if (uniqueOptions.length > 3) uniqueOptions.length = 3;
+
+            // Xáo trộn thứ tự hiển thị
+            options = shuffleArray(uniqueOptions); 
+
+            // 3. Render các nút đáp án
+            renderOptions(options, correctTranslation);
+        }
+
+        function renderOptions(options, correctTranslation) {
+            optionsContainer.innerHTML = '';
+            optionsContainer.classList.remove('disabled'); 
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'vocab-option-btn';
+                btn.innerHTML = option.text;
+                
+                btn.onclick = () => {
+                    if (optionsContainer.classList.contains('disabled')) return;
+                    checkAnswer(btn, option.text, correctTranslation);
+                };
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedButton, selectedTranslation, correctTranslation) {
+            optionsContainer.classList.add('disabled'); 
+            
+            const isCorrect = selectedTranslation === correctTranslation;
+            
+            selectedButton.classList.add(isCorrect ? 'correct-option' : 'wrong-option');
+            
+            if (!isCorrect) {
+                const correctBtn = Array.from(optionsContainer.children).find(btn => btn.innerHTML === correctTranslation);
+                if (correctBtn) {
+                    correctBtn.classList.add('correct-option');
+                }
+            }
+            
+            if (isCorrect) {
+                correctAudio.currentTime = 0; 
+                correctAudio.play(); 
+            } else {
+                wrongAudio.currentTime = 0; 
+                wrongAudio.play(); 
+            }
+            
+            setTimeout(() => {
+                optionsContainer.classList.remove('disabled');
+                if (isCorrect) {
+                    vocabNext();
+                } else {
+                    initializeVocabMode();
+                }
+            }, 1000); 
+        }
+        
+        function vocabNext() {
+            currentVocabIndex++;
+            if (currentVocabIndex >= vocabWords.length) {
+                currentVocabIndex = 0; 
+            }
+            initializeVocabMode();
+        }
+
+        function vocabPrev() {
+            currentVocabIndex--;
+            if (currentVocabIndex < 0) {
+                currentVocabIndex = vocabWords.length - 1;
+            }
+            initializeVocabMode();
+        }
+
+        vocabNextBtn.onclick = vocabNext;
+        vocabPrevBtn.onclick = vocabPrev;
+
+        // =================================================================================
+        //                                      KHỞI TẠO VÀ EVENT LISTENER
+        // =================================================================================
+
+        contentModeBtn.addEventListener('click', () => switchMode('reading'));
+        vocabModeBtn.addEventListener('click', () => switchMode('vocab'));
+
+        initializeTextContent();
+        isControlsHidden = true; 
+        updateAudioControlsDisplay(); 
+        
+        switchMode('reading'); 
+    </script>
+</body>
+</html>
